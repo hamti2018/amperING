@@ -374,6 +374,72 @@
       color: #111
     }
 
+    .preview-screen .print-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    .preview-screen .print-brand img {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 auto
+    }
+
+    .preview-screen .print-brand strong {
+      display: block;
+      font-size: 16px;
+      letter-spacing: .06em
+    }
+
+    .preview-screen .print-brand span {
+      display: block;
+      margin-top: 3px;
+      color: #555;
+      font-size: 12px
+    }
+
+    .preview-screen .print-doc table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 12px
+    }
+
+    .preview-screen .print-doc th,
+    .preview-screen .print-doc td {
+      padding: 6px 4px;
+      border: 1px solid #999;
+      overflow-wrap: anywhere
+    }
+
+    .preview-screen .print-doc th:nth-child(1) { width: 7% }
+    .preview-screen .print-doc th:nth-child(2) { width: 34% }
+    .preview-screen .print-doc th:nth-child(3) { width: 11% }
+    .preview-screen .print-doc th:nth-child(4) { width: 10% }
+    .preview-screen .print-doc th:nth-child(5) { width: 18% }
+    .preview-screen .print-doc th:nth-child(6) { width: 20% }
+
+    .preview-screen .print-doc .num {
+      white-space: normal
+    }
+
+    @media(max-width:560px) {
+      .preview-screen .print-only {
+        padding: 12px 8px
+      }
+
+      .preview-screen .print-doc table {
+        font-size: 10px
+      }
+
+      .preview-screen .print-doc th,
+      .preview-screen .print-doc td {
+        padding: 5px 2px
+      }
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -469,6 +535,11 @@
       }
 
       .print-brand img {
+        width: 100px;
+        height: 100px
+      }
+
+      .preview-screen .print-brand img {
         width: 100px;
         height: 100px
       }
@@ -660,7 +731,7 @@
 
     <section class="card actions">
       <button class="btn" id="preview">Предпросмотр</button>
-      <button class="btn" id="print">Сохранить / печать PDF</button>
+      <button class="btn" id="print">Подготовить PDF</button>
     </section>
     <div class="status" id="message" role="status"></div>
   </main>
@@ -668,12 +739,13 @@
   <section class="preview-screen" id="previewScreen" aria-label="Предпросмотр сметы">
     <div class="preview-toolbar no-print">
       <button class="btn" id="closePreview" type="button">← Назад к смете</button>
-      <button class="btn primary" id="previewPrint" type="button">Сохранить / печать PDF</button>
+      <button class="btn primary" id="previewPrint" type="button" disabled>Подготовка PDF…</button>
     </div>
-    <p class="preview-hint no-print">На iPhone/iPad выберите печать, раскройте предпросмотр и сохраните PDF через «Поделиться» → «Сохранить в Файлы».</p>
+    <p class="preview-hint no-print" id="pdfStatus" role="status">Подготовка PDF…</p>
     <article class="print-only print-doc" id="document"></article>
   </section>
   <footer class="no-print">AMPER ING · Электрика любой сложности</footer>
+  <script src="./pdf-export.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 
