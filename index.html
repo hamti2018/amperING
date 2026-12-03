@@ -318,6 +318,62 @@
       display: none
     }
 
+    .preview-screen {
+      display: none
+    }
+
+    .preview-screen.active {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: block;
+      overflow: auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+      background: var(--page-bg)
+    }
+
+    .preview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      gap: 9px;
+      max-width: 850px;
+      margin: 0 auto 12px;
+      padding: 8px 0;
+      background: var(--page-bg)
+    }
+
+    .preview-toolbar .btn {
+      flex: 1
+    }
+
+    .preview-hint {
+      max-width: 850px;
+      margin: 0 auto 12px;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    body.previewing {
+      overflow: hidden
+    }
+
+    body.previewing > header,
+    body.previewing > main,
+    body.previewing > footer {
+      display: none
+    }
+
+    .preview-screen .print-only {
+      display: block;
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #fff;
+      color: #111
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -384,11 +440,24 @@
 
       .no-print,
       header,
-      footer {
+      footer,
+      .preview-toolbar,
+      .preview-hint {
         display: none !important
       }
 
-      .print-only {
+      .preview-screen,
+      .preview-screen.active {
+        position: static;
+        inset: auto;
+        overflow: visible;
+        display: block !important;
+        padding: 0;
+        background: #fff
+      }
+
+      .print-only,
+      .preview-screen .print-only {
         display: block !important
       }
 
@@ -596,7 +665,14 @@
     <div class="status" id="message" role="status"></div>
   </main>
 
-  <article class="print-only print-doc" id="document"></article>
+  <section class="preview-screen" id="previewScreen" aria-label="Предпросмотр сметы">
+    <div class="preview-toolbar no-print">
+      <button class="btn" id="closePreview" type="button">← Назад к смете</button>
+      <button class="btn primary" id="previewPrint" type="button">Сохранить / печать PDF</button>
+    </div>
+    <p class="preview-hint no-print">На iPhone/iPad выберите печать, раскройте предпросмотр и сохраните PDF через «Поделиться» → «Сохранить в Файлы».</p>
+    <article class="print-only print-doc" id="document"></article>
+  </section>
   <footer class="no-print">AMPER ING · Электрика любой сложности</footer>
   <script src="./app.js" defer></script>
 </body>
