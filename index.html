@@ -359,9 +359,9 @@
       overflow: hidden
     }
 
-    body.previewing > header,
-    body.previewing > main,
-    body.previewing > footer {
+    body.previewing>header,
+    body.previewing>main,
+    body.previewing>footer {
       display: none
     }
 
@@ -414,12 +414,29 @@
       overflow-wrap: anywhere
     }
 
-    .preview-screen .print-doc th:nth-child(1) { width: 7% }
-    .preview-screen .print-doc th:nth-child(2) { width: 34% }
-    .preview-screen .print-doc th:nth-child(3) { width: 11% }
-    .preview-screen .print-doc th:nth-child(4) { width: 10% }
-    .preview-screen .print-doc th:nth-child(5) { width: 18% }
-    .preview-screen .print-doc th:nth-child(6) { width: 20% }
+    .preview-screen .print-doc th:nth-child(1) {
+      width: 7%
+    }
+
+    .preview-screen .print-doc th:nth-child(2) {
+      width: 34%
+    }
+
+    .preview-screen .print-doc th:nth-child(3) {
+      width: 11%
+    }
+
+    .preview-screen .print-doc th:nth-child(4) {
+      width: 10%
+    }
+
+    .preview-screen .print-doc th:nth-child(5) {
+      width: 18%
+    }
+
+    .preview-screen .print-doc th:nth-child(6) {
+      width: 20%
+    }
 
     .preview-screen .print-doc .num {
       white-space: normal
@@ -666,7 +683,8 @@
         <button class="btn" id="saveSource">Сохранить ссылку</button>
         <button class="btn" id="refresh">Обновить прайс</button>
       </div>
-      <div class="status" style="margin-top:8px">Прайс обновляется только по кнопке. Сохранённые данные остаются на устройстве до следующего обновления.</div>
+      <div class="status" style="margin-top:8px">Прайс обновляется только по кнопке. Сохранённые данные остаются на
+        устройстве до следующего обновления.</div>
     </section>
 
     <section class="card">
@@ -680,7 +698,8 @@
           <label for="phone">Телефон</label>
           <div class="phone-control">
             <span class="phone-prefix" aria-hidden="true">+7</span>
-            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" aria-label="Номер телефона без кода страны" placeholder="999 123-45-67">
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10"
+              aria-label="Номер телефона без кода страны" placeholder="999 123-45-67">
           </div>
         </div>
         <div class="field" style="grid-column:1/-1">
@@ -745,7 +764,6 @@
     <article class="print-only print-doc" id="document"></article>
   </section>
   <footer class="no-print">AMPER ING · Электрика любой сложности</footer>
-  <script src="./pdf-export.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 
