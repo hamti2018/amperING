@@ -303,17 +303,63 @@
     .settings-actions-spaced { margin-top: 10px; }
     .settings-note { margin-top: 10px; }
 
+    .history-row {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
     .history-item {
       display: grid;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       text-align: left;
       gap: 4px;
       padding: 10px 4px;
       border: 0;
-      border-bottom: 1px solid var(--border);
       background: transparent;
       color: var(--text);
       font: inherit;
+    }
+
+    .history-delete {
+      display: grid;
+      place-items: center;
+      flex: 0 0 38px;
+      align-self: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color .16s ease, color .16s ease;
+    }
+
+    .history-delete:hover,
+    .history-delete:focus-visible {
+      background: #fcebea;
+      color: #a03939;
+      outline: none;
+    }
+
+    .history-delete svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    body.dark .history-delete:hover,
+    body.dark .history-delete:focus-visible {
+      background: #452c2b;
+      color: #ffb8ae;
     }
 
     .history-item span {

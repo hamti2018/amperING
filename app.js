@@ -354,10 +354,27 @@
       ? history
         .map(
           (item) =>
-            `<button class="history-item" data-history="${escapeHtml(item.number)}"><strong>Смета № ${escapeHtml(item.number)} · ${escapeHtml(item.name || 'Без заказчика')}</strong><span>${money(item.total)}</span></button>`,
+            `<div class="history-row">
+              <button class="history-item" type="button" data-history="${escapeHtml(item.number)}"><strong>Смета № ${escapeHtml(item.number)} · ${escapeHtml(item.name || 'Без заказчика')}</strong><span>${money(item.total)}</span></button>
+              <button class="history-delete" type="button" data-history-delete="${escapeHtml(item.number)}" aria-label="Удалить смету № ${escapeHtml(item.number)}" title="Удалить смету">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></svg>
+              </button>
+            </div>`,
         )
         .join('')
       : '<div class="empty">Сохранённых смет пока нет</div>'
+  }
+  function deleteHistory(number) {
+    const history = readHistory()
+    const item = history.find((entry) => entry.number === number)
+    if (!item || !window.confirm(`Удалить смету № ${number}${item.name ? ` (${item.name})` : ''}?`)) return
+    try {
+      localStorage.setItem(KEYS.history, JSON.stringify(history.filter((entry) => entry.number !== number)))
+      renderHistory()
+      showToast(`Смета № ${number} удалена`)
+    } catch {
+      showToast('Не удалось удалить смету из памяти устройства')
+    }
   }
   function loadHistory(number) {
     const item = readHistory().find((entry) => entry.number === number)
@@ -446,6 +463,11 @@
     setMessage('Создана новая смета.')
   }
   $('historyList').onclick = (event) => {
+    const deleteButton = event.target.closest('[data-history-delete]')
+    if (deleteButton) {
+      deleteHistory(deleteButton.dataset.historyDelete)
+      return
+    }
     const button = event.target.closest('[data-history]')
     if (button) loadHistory(button.dataset.history)
   }
