@@ -37,7 +37,9 @@
       color: var(--text);
       background: var(--page-bg);
       min-height: 100vh;
-      transition: background .2s, color .2s
+      min-height: 100svh;
+      -webkit-text-size-adjust: 100%;
+      transition: background .18s ease, color .18s ease
     }
 
     header {
@@ -85,10 +87,12 @@
       margin: 0 0 5px
     }
 
-    input {
+    input,
+    textarea,
+    select {
       width: 100%;
       font: inherit;
-      font-size: 16px;
+      font-size: 16px !important;
       padding: 11px 12px;
       border: 1px solid #d5dfda;
       border-radius: 10px;
@@ -166,15 +170,6 @@
       color: #a03939
     }
 
-    .settings-panel {
-      display: none;
-      margin-top: 12px
-    }
-
-    .settings-panel.show {
-      display: block
-    }
-
     .hidden {
       display: none !important
     }
@@ -217,6 +212,142 @@
       height: 42px;
       padding: 0;
       font-size: 18px
+    }
+
+    #refresh.is-loading {
+      animation: refresh-spin .8s linear infinite;
+    }
+
+    @keyframes refresh-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .toast-status {
+      position: fixed;
+      z-index: 50;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #183b35;
+      color: #fff;
+      box-shadow: 0 5px 22px #0003;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -8px);
+      transition: opacity .18s, transform .18s;
+    }
+
+    .toast-status.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media(max-width:560px) {
+      header {
+        gap: 6px;
+      }
+
+      .brand {
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .brand-logo {
+        width: 54px;
+        height: 54px;
+      }
+
+      .brand-name {
+        font-size: 12px;
+        letter-spacing: .04em;
+      }
+
+      .brand-tagline {
+        font-size: 9px;
+      }
+
+      .header-actions {
+        gap: 4px;
+      }
+
+      .icon-button {
+        width: 36px;
+        height: 38px;
+        font-size: 16px;
+      }
+    }
+
+    .header-actions {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .menu-panel {
+      display: none;
+      position: absolute;
+      z-index: 30;
+      right: 0;
+      top: 50px;
+      width: min(340px, calc(100vw - 28px));
+      max-height: min(65vh, 480px);
+      overflow: auto;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card-bg);
+      box-shadow: 0 12px 36px #0002;
+    }
+
+    .menu-panel.show {
+      display: block;
+      animation: menu-in .16s ease-out;
+    }
+
+    .history-item {
+      display: grid;
+      width: 100%;
+      text-align: left;
+      gap: 4px;
+      padding: 10px 4px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .history-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @keyframes menu-in {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
     }
 
     .picker {
@@ -307,6 +438,10 @@
       gap: 9px
     }
 
+    .settings-actions .btn {
+      min-height: 48px;
+    }
+
     .empty {
       text-align: center;
       color: var(--muted);
@@ -345,7 +480,9 @@
     }
 
     .preview-toolbar .btn {
-      flex: 1
+      flex: 1;
+      min-width: 0;
+      padding-inline: 8px;
     }
 
     .preview-hint {
@@ -491,6 +628,10 @@
     body.dark .btn.danger {
       background: #452c2b;
       color: #ffb8ae
+    }
+
+    body.dark .menu-panel {
+      border-color: var(--border);
     }
 
     body.dark .empty {
@@ -660,110 +801,102 @@
     </div>
     <div class="header-actions">
       <button class="btn icon-button" id="themeToggle" aria-label="Переключить тему">☾</button>
-      <button class="btn icon-button" id="settingsToggle" aria-label="Настройки" aria-expanded="false">⚙</button>
+      <button class="btn icon-button" id="refresh" aria-label="Обновить прайс" title="Обновить прайс">↻</button>
+      <button class="btn icon-button" id="settingsToggle" aria-label="Настройки ссылки">⚙</button>
+      <button class="btn icon-button" id="menuToggle" aria-label="Меню" aria-expanded="false">☰</button>
+      <div class="menu-panel" id="menuPanel">
+        <h2>Последние сметы</h2>
+        <div id="historyList"></div>
+        <button class="btn small" id="newInvoice" type="button" style="width:100%;margin-top:10px">＋ Новая
+          смета</button>
+      </div>
     </div>
   </header>
 
-  <main class="no-print">
+  <main class="no-print" id="homePage">
     <section class="card">
       <div class="estimate-heading">
         <h1>Смета № <span id="invoiceNumber"></span></h1>
         <div class="muted">Электромонтажные услуги</div>
       </div>
     </section>
-
-    <section class="card settings-panel" id="settingsPanel">
-      <h2>Прайс и ссылка</h2>
-      <div class="status" id="catalogStatus">Прайс ещё не загружен</div>
-      <div class="field" style="margin-top:12px">
-        <label for="source">Ссылка на Google Таблицу или Apps Script</label>
-        <input id="source" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit">
-      </div>
-      <div class="actions" style="margin-top:10px">
-        <button class="btn" id="saveSource">Сохранить ссылку</button>
-        <button class="btn" id="refresh">Обновить прайс</button>
-      </div>
-      <div class="status" style="margin-top:8px">Прайс обновляется только по кнопке. Сохранённые данные остаются на
-        устройстве до следующего обновления.</div>
-    </section>
-
     <section class="card">
       <h2>Данные заказчика</h2>
       <div class="grid two">
-        <div class="field">
-          <label for="name">ФИО / организация</label>
-          <input id="name" autocomplete="name" placeholder="Имя заказчика">
+        <div class="field"><label for="name">ФИО / организация</label><input id="name" autocomplete="name"
+            placeholder="Имя заказчика"></div>
+        <div class="field"><label for="phone">Телефон</label>
+          <div class="phone-control"><span class="phone-prefix" aria-hidden="true">+7</span><input id="phone" type="tel"
+              inputmode="numeric" autocomplete="tel-national" maxlength="10" aria-label="Номер телефона без кода страны"
+              placeholder="999 123-45-67"></div>
         </div>
-        <div class="field">
-          <label for="phone">Телефон</label>
-          <div class="phone-control">
-            <span class="phone-prefix" aria-hidden="true">+7</span>
-            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10"
-              aria-label="Номер телефона без кода страны" placeholder="999 123-45-67">
-          </div>
-        </div>
-        <div class="field" style="grid-column:1/-1">
-          <label for="address">Адрес работ</label>
-          <input id="address" autocomplete="street-address" placeholder="Адрес объекта">
-        </div>
-        <div class="field" style="grid-column:1/-1">
-          <label for="coordinates">GPS-координаты объекта</label>
-          <div class="inline-control">
-            <input id="coordinates" inputmode="decimal" placeholder="Не указаны">
-            <button class="btn small" id="getLocation" type="button">⌖ Получить</button>
-          </div>
-          <div class="status" id="geoStatus">Разрешите геолокацию в браузере на объекте.</div>
+        <div class="field" style="grid-column:1/-1"><label for="address">Адрес работ</label><input id="address"
+            autocomplete="street-address" placeholder="Адрес объекта"></div>
+        <div class="field" style="grid-column:1/-1"><label for="coordinates">GPS-координаты объекта</label>
+          <div class="inline-control"><input id="coordinates" inputmode="decimal" placeholder="Не указаны"><button
+              class="btn small" id="getLocation" type="button">⌖ Получить</button></div>
+          <div class="status" id="geoStatus">Разрешите геолокацию для этого сайта в настройках браузера.</div>
         </div>
       </div>
     </section>
-
     <section class="card">
       <div class="catalog-head">
-        <h2>Услуги (<span id="count">0</span>)</h2>
-        <button class="btn small" id="add">＋ Добавить услугу</button>
+        <h2>Услуги (<span id="count">0</span>)</h2><button class="btn small" id="add">＋ Добавить услугу</button>
+      </div>
+      <div class="catalog-head">
+        <h2>Услуги (<span id="count">0</span>)</h2><button class="btn small" id="add">＋ Добавить услугу</button>
+        <h2>Услуги (<span id="count">0</span>)</h2><button class="btn small" id="add">＋ Добавить услугу</button>
       </div>
       <div id="chosen">
         <div class="empty">Добавьте услуги из прайса или создайте свою</div>
       </div>
       <div class="picker hidden" id="picker">
-        <div class="field">
-          <label for="search">Поиск по прайсу</label>
-          <input id="search" type="search" placeholder="Начните вводить название услуги" autocomplete="off">
-        </div>
-        <div class="service-list" id="catalog"></div>
-        <button class="btn small" id="manual" style="margin-top:10px">＋ Создать свою услугу</button>
+        <div class="field"><label for="search">Поиск по прайсу</label><input id="search" type="search"
+            placeholder="Начните вводить название услуги" autocomplete="off"></div>
+        <div class="service-list" id="catalog"></div><button class="btn small" id="manual" style="margin-top:10px">＋
+          Создать свою услугу</button>
       </div>
     </section>
-
     <section class="card">
       <h2>Стоимость работ</h2>
-      <div class="field">
-        <label for="discount">Общая скидка на весь прайс, ₽</label>
-        <input id="discount" type="number" min="0" step="1" value="0" inputmode="decimal">
-      </div>
-      <div class="summary-row" style="margin-top:8px">
-        <span>Стоимость до скидки</span><strong id="subtotal">0 ₽</strong>
+      <div class="field"><label for="discount">Общая скидка на весь прайс, ₽</label><input id="discount" type="number"
+          min="0" step="1" value="0" inputmode="decimal"></div>
+      <div class="summary-row" style="margin-top:8px"><span>Стоимость до скидки</span><strong id="subtotal">0 ₽</strong>
       </div>
       <div class="summary-row"><span>Скидка</span><strong id="discountValue">− 0 ₽</strong></div>
       <div class="summary-row total"><span>Итого за услуги</span><strong id="total">0 ₽</strong></div>
     </section>
-
-    <section class="card actions">
-      <button class="btn" id="preview">Предпросмотр</button>
-      <button class="btn" id="print">Подготовить PDF</button>
-    </section>
+    <section class="card actions"><button class="btn" id="preview">Предпросмотр</button><button class="btn"
+        id="print">Печать / PDF</button></section>
     <div class="status" id="message" role="status"></div>
   </main>
 
+  <main class="no-print hidden" id="settingsPage">
+    <section class="card">
+      <h1>Настройка прайса</h1>
+      <div class="status" id="catalogStatus" style="margin-top:8px">Прайс ещё не загружен</div>
+      <div class="field" style="margin-top:14px"><label for="source">Ссылка на Google Таблицу или Apps
+          Script</label><input id="source" type="url" inputmode="url"
+          placeholder="https://docs.google.com/spreadsheets/d/…/edit"></div>
+      <div class="actions settings-actions" style="margin-top:10px">
+        <button class="btn" id="saveSource" type="button">Сохранить ссылку и обновить прайс</button>
+        <button class="btn" id="settingsBack" type="button">← Назад к смете</button>
+      </div>
+      <div class="status" style="margin-top:10px">Прайс сохраняется на устройстве и обновляется вручную.</div>
+      <div class="status" id="messageSettings" role="status"></div>
+    </section>
+  </main>
+
   <section class="preview-screen" id="previewScreen" aria-label="Предпросмотр сметы">
-    <div class="preview-toolbar no-print">
-      <button class="btn" id="closePreview" type="button">← Назад к смете</button>
-      <button class="btn primary" id="previewPrint" type="button" disabled>Подготовка PDF…</button>
-    </div>
-    <p class="preview-hint no-print" id="pdfStatus" role="status">Подготовка PDF…</p>
+    <div class="preview-toolbar no-print"><button class="btn" id="closePreview" type="button">← Назад</button><button
+        class="btn" id="share" type="button">Поделиться</button><button class="btn primary" id="previewPrint"
+        type="button">Печать / PDF</button></div>
+    <p class="preview-hint no-print">Если системная печать недоступна в установленном приложении, откройте страницу в
+      Safari.</p>
     <article class="print-only print-doc" id="document"></article>
   </section>
   <footer class="no-print">AMPER ING · Электрика любой сложности</footer>
+  <div class="toast-status" id="toastStatus" role="status" aria-live="polite"></div>
   <script src="./app.js" defer></script>
 </body>
 
