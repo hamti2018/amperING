@@ -7,6 +7,8 @@
   let services = [];
   let chosen = [];
   let documentNumber = '';
+  let preparedPdfFile = null;
+  let pdfGeneration = 0;
 
   const money = (value) =>
     new Intl.NumberFormat('ru-RU', {
@@ -402,14 +404,11 @@
   }
 
   function updateDocumentNumber() {
-    documentNumber = new Intl.DateTimeFormat('ru-RU', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    })
-      .format(new Date())
-      .replace(/\D/g, '');
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, '0');
+    const date = `${pad(now.getDate())}${pad(now.getMonth() + 1)}${now.getFullYear()}`;
+    const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    documentNumber = `${date}_${time}`;
     $('invoiceNumber').textContent = documentNumber;
   }
 
@@ -431,13 +430,12 @@
     $('document').innerHTML = createDocumentHtml();
     $('previewScreen').classList.add('active');
     document.body.classList.add('previewing');
+    preparePdfFile();
     return true;
   }
 
   function printDocument() {
-    if (!prepareDocumentPreview()) return;
-
-    requestAnimationFrame(() => window.print());
+    prepareDocumentPreview();
   }
 
   function previewDocument() {
@@ -447,6 +445,85 @@
   function closeDocumentPreview() {
     $('previewScreen').classList.remove('active');
     document.body.classList.remove('previewing');
+  }
+
+  async function preparePdfFile() {
+    const requestId = ++pdfGeneration;
+    const button = $('previewPrint');
+    preparedPdfFile = null;
+    button.disabled = true;
+    button.textContent = 'Подготовка PDF…';
+    $('pdfStatus').textContent = 'Формируем PDF…';
+
+    const { subtotal, discount, total } = getTotals();
+    const invoice = {
+      number: documentNumber,
+      date: new Date().toLocaleDateString('ru-RU'),
+      name: $('name').value.trim(),
+      phone: formatPhone($('phone').value),
+      address: $('address').value.trim(),
+      coordinates: $('coordinates').value.trim(),
+      services: chosen.map((service) => ({
+        name: service.name,
+        qty: service.qty,
+        unit: service.unit || 'усл.',
+        priceText: money(service.price),
+        totalText: money(service.price * service.qty),
+      })),
+      subtotalText: money(subtotal),
+      discountText: money(discount),
+      totalText: money(total),
+    };
+
+    try {
+      const pdf = await window.InvoicePdf.create(invoice);
+      if (requestId !== pdfGeneration) return;
+      preparedPdfFile = new File([pdf], `Смета-${documentNumber}.pdf`, { type: 'application/pdf' });
+      button.disabled = false;
+      button.textContent = 'Поделиться / сохранить PDF';
+      $('pdfStatus').textContent = 'PDF готов. Нажмите кнопку и выберите «Сохранить в Файлы» или приложение для отправки.';
+    } catch (error) {
+      if (requestId !== pdfGeneration) return;
+      console.error('PDF generation failed', error);
+      button.disabled = false;
+      button.textContent = 'Открыть печать';
+      $('pdfStatus').textContent = 'Не удалось сформировать PDF. Можно попробовать системную печать.';
+    }
+  }
+
+  async function sharePdfDocument() {
+    if (!preparedPdfFile) {
+      window.print();
+      return;
+    }
+
+    if (navigator.share && navigator.canShare?.({ files: [preparedPdfFile] })) {
+      try {
+        await navigator.share({
+          files: [preparedPdfFile],
+          title: `Смета № ${documentNumber}`,
+        });
+        $('pdfStatus').textContent = 'PDF отправлен или сохранён.';
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        $('pdfStatus').textContent = 'Системное меню не открылось. Нажмите «Скачать PDF» ниже.';
+      }
+    } else {
+      $('pdfStatus').textContent = 'Системное меню обмена недоступно. Скачайте PDF ниже.';
+    }
+
+    let downloadLink = $('pdfDownload');
+    if (!downloadLink) {
+      downloadLink = document.createElement('a');
+      downloadLink.id = 'pdfDownload';
+      downloadLink.className = 'btn primary';
+      downloadLink.textContent = 'Скачать PDF';
+      downloadLink.download = preparedPdfFile.name;
+      $('previewScreen').querySelector('.preview-toolbar').append(downloadLink);
+    }
+    if (downloadLink.href) URL.revokeObjectURL(downloadLink.href);
+    downloadLink.href = URL.createObjectURL(preparedPdfFile);
   }
 
   function applyTheme(theme) {
@@ -564,7 +641,7 @@
   $('getLocation').onclick = getCurrentLocation;
   $('print').onclick = printDocument;
   $('preview').onclick = previewDocument;
-  $('previewPrint').onclick = () => window.print();
+  $('previewPrint').onclick = sharePdfDocument;
   $('closePreview').onclick = closeDocumentPreview;
 
   updateDocumentNumber();
