@@ -413,10 +413,10 @@
     $('invoiceNumber').textContent = documentNumber;
   }
 
-  function printDocument() {
+  function prepareDocumentPreview() {
     if (!chosen.length) {
       $('message').textContent = 'Добавьте хотя бы одну услугу.';
-      return;
+      return false;
     }
 
     const hasInvalidService = chosen.some(
@@ -424,52 +424,29 @@
     );
     if (hasInvalidService) {
       $('message').textContent = 'Заполните названия, цены и количество.';
-      return;
+      return false;
     }
 
     updateDocumentNumber();
     $('document').innerHTML = createDocumentHtml();
-    window.print();
+    $('previewScreen').classList.add('active');
+    document.body.classList.add('previewing');
+    return true;
+  }
+
+  function printDocument() {
+    if (!prepareDocumentPreview()) return;
+
+    requestAnimationFrame(() => window.print());
   }
 
   function previewDocument() {
-    if (!chosen.length) {
-      $('message').textContent = 'Добавьте хотя бы одну услугу.';
-      return;
-    }
+    prepareDocumentPreview();
+  }
 
-    updateDocumentNumber();
-    const preview = window.open('', '_blank');
-    if (!preview) {
-      $('message').textContent = 'Разрешите всплывающее окно для предпросмотра.';
-      return;
-    }
-
-    const styles = `
-      <style>
-        body { font: 14px Arial; max-width: 850px; margin: 30px auto; padding: 20px; }
-        .print-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-        .print-brand img { width: 76px; height: 76px; }
-        .print-brand strong { display: block; font-size: 17px; letter-spacing: .08em; }
-        .print-brand span { display: block; color: #555; font-size: 11px; margin-top: 3px; }
-        h1 { text-align: center; font-size: 20px; }
-        .doc-sub { text-align: center; margin: 8px 0 22px; }
-        .client { line-height: 1.8; margin-bottom: 18px; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th, td { border: 1px solid #999; padding: 8px; text-align: left; }
-        .num { text-align: right; white-space: nowrap; }
-        .totals { width: 55%; margin: 14px 0 0 auto; }
-        .totals div { display: flex; justify-content: space-between; padding: 5px; }
-        .grand { border-top: 1px solid; font-weight: bold; font-size: 16px; }
-        .sign { display: flex; justify-content: space-between; margin-top: 55px; }
-        .sign span { border-top: 1px solid #777; padding-top: 6px; width: 43%; text-align: center; }
-      </style>
-    `;
-
-    preview.document.write(
-      `<!doctype html><meta charset="utf-8"><title>Предпросмотр сметы</title>${styles}${createDocumentHtml()}`,
-    );
-    preview.document.close();
+  function closeDocumentPreview() {
+    $('previewScreen').classList.remove('active');
+    document.body.classList.remove('previewing');
   }
 
   function applyTheme(theme) {
@@ -587,6 +564,8 @@
   $('getLocation').onclick = getCurrentLocation;
   $('print').onclick = printDocument;
   $('preview').onclick = previewDocument;
+  $('previewPrint').onclick = () => window.print();
+  $('closePreview').onclick = closeDocumentPreview;
 
   updateDocumentNumber();
   applyTheme(localStorage.getItem(THEME_KEY) || 'light');
