@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#183b35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AMPER ING">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="logo.svg">
+  <title>AMPER ING — смета электромонтажных услуг</title>
+  <style>
+    :root {
+      --page-bg: #f3f6f4;
+      --card-bg: #fff;
+      --text: #172321;
+      --muted: #65736e;
+      --border: #e1e9e5;
+      --field-bg: #fff;
+      --soft-bg: #e8efeb;
+      font: 16px system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--page-bg)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      max-width: 760px;
+      margin: auto;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+      color: var(--text);
+      background: var(--page-bg);
+      min-height: 100vh;
+      transition: background .2s, color .2s
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 5px 0 18px
+    }
+
+    h1 {
+      font-size: 21px;
+      margin: 0
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 13px
+    }
+
+    .muted,
+    .status {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+      box-shadow: 0 3px 14px #183b3508
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px
+    }
+
+    .field label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 5px
+    }
+
+    input {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      padding: 11px 12px;
+      border: 1px solid #d5dfda;
+      border-radius: 10px;
+      background: var(--field-bg);
+      color: inherit
+    }
+
+    input:focus {
+      outline: 2px solid #7bb6a5
+    }
+
+    .phone-control {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      padding: 0 12px;
+      border: 1px solid #d5dfda;
+      border-radius: 10px;
+      background: var(--field-bg)
+    }
+
+    .phone-prefix {
+      flex: 0 0 auto;
+      color: var(--text);
+      font-variant-numeric: tabular-nums
+    }
+
+    .phone-control input {
+      min-width: 0;
+      border: 0;
+      padding-left: 7px;
+      padding-right: 0;
+      background: transparent
+    }
+
+    .phone-control input:focus {
+      outline: 0
+    }
+
+    .phone-control:focus-within {
+      outline: 2px solid #7bb6a5
+    }
+
+    .row,
+    .catalog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 9px
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font: 600 14px system-ui;
+      cursor: pointer;
+      background: var(--soft-bg);
+      color: var(--text)
+    }
+
+    .btn.small {
+      padding: 9px 11px
+    }
+
+    .btn.primary {
+      background: #183b35;
+      color: white;
+      width: 100%;
+      font-size: 16px
+    }
+
+    .btn.danger {
+      background: #fff0ee;
+      color: #a03939
+    }
+
+    .settings-panel {
+      display: none;
+      margin-top: 12px
+    }
+
+    .settings-panel.show {
+      display: block
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .brand-logo {
+      width: 100px;
+      height: 100px;
+      flex: 0 0 auto
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: .08em
+    }
+
+    .brand-tagline {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .estimate-heading h1 {
+      font-size: 20px;
+      margin-bottom: 4px
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 7px
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 18px
+    }
+
+    .picker {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border)
+    }
+
+    .inline-control {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .inline-control input {
+      min-width: 0
+    }
+
+    .service {
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      margin: 10px 0
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px
+    }
+
+    .service-top strong {
+      font-size: 14px
+    }
+
+    .service-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 100px;
+      gap: 9px
+    }
+
+    .result {
+      text-align: right;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 8px
+    }
+
+    .service-list {
+      max-height: 240px;
+      overflow: auto;
+      margin-top: 8px
+    }
+
+    .pick {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: var(--card-bg);
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 2px;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 14px
+    }
+
+    .summary-row.total {
+      border-top: 1px solid var(--border);
+      margin-top: 5px;
+      padding-top: 13px;
+      font-size: 18px;
+      font-weight: 700
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 18px
+    }
+
+    .print-only {
+      display: none
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 16px 0
+    }
+
+    body.dark {
+      --page-bg: #111715;
+      --card-bg: #1b2420;
+      --text: #e8efeb;
+      --muted: #a4b1ab;
+      --border: #35423b;
+      --field-bg: #151c19;
+      --soft-bg: #293831;
+      color-scheme: dark
+    }
+
+    body.dark input {
+      border-color: var(--border)
+    }
+
+    body.dark .phone-control {
+      border-color: var(--border)
+    }
+
+    body.dark .btn.primary {
+      background: #9ac8b5;
+      color: #10211a
+    }
+
+    body.dark .btn.danger {
+      background: #452c2b;
+      color: #ffb8ae
+    }
+
+    body.dark .empty {
+      color: var(--muted)
+    }
+
+    @media(min-width:560px) {
+      body {
+        padding: 24px
+      }
+
+      .grid.two {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm
+      }
+
+      body {
+        max-width: none;
+        padding: 0;
+        background: #fff;
+        color: #111;
+        font-family: Arial, sans-serif
+      }
+
+      .no-print,
+      header,
+      footer {
+        display: none !important
+      }
+
+      .print-only {
+        display: block !important
+      }
+
+      .print-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px
+      }
+
+      .print-brand img {
+        width: 100px;
+        height: 100px
+      }
+
+      .print-brand strong {
+        display: block;
+        font-size: 17px;
+        letter-spacing: .08em
+      }
+
+      .print-brand span {
+        display: block;
+        color: #555;
+        font-size: 11px;
+        margin-top: 3px
+      }
+
+      .print-doc h1 {
+        text-align: left;
+        margin: 0 0 5px
+      }
+
+      .doc-sub {
+        text-align: center;
+        font-size: 12px;
+        margin-bottom: 20px
+      }
+
+      .client {
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 16px 0
+      }
+
+      .print-doc table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px
+      }
+
+      .print-doc th,
+      .print-doc td {
+        border: 1px solid #999;
+        padding: 7px 6px;
+        text-align: left
+      }
+
+      .print-doc th {
+        background: #f1f1f1
+      }
+
+      .print-doc .num {
+        text-align: right;
+        white-space: nowrap
+      }
+
+      .totals {
+        width: 55%;
+        margin: 12px 0 0 auto;
+        font-size: 12px
+      }
+
+      .totals div {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px
+      }
+
+      .grand {
+        border-top: 1px solid #333;
+        font-weight: bold;
+        font-size: 14px;
+        padding-top: 8px !important
+      }
+
+      .sign {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 55px;
+        font-size: 11px
+      }
+
+      .sign span {
+        border-top: 1px solid #777;
+        padding-top: 6px;
+        width: 43%;
+        text-align: center
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="no-print">
+    <div class="brand">
+      <img class="brand-logo" src="./logo.svg" alt="Логотип AMPER ING">
+      <div>
+        <div class="brand-name">AMPER ING</div>
+        <div class="brand-tagline">Электрика любой сложности</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn icon-button" id="themeToggle" aria-label="Переключить тему">☾</button>
+      <button class="btn icon-button" id="settingsToggle" aria-label="Настройки" aria-expanded="false">⚙</button>
+    </div>
+  </header>
+
+  <main class="no-print">
+    <section class="card">
+      <div class="estimate-heading">
+        <h1>Смета № <span id="invoiceNumber"></span></h1>
+        <div class="muted">Электромонтажные услуги</div>
+      </div>
+    </section>
+
+    <section class="card settings-panel" id="settingsPanel">
+      <h2>Прайс и ссылка</h2>
+      <div class="status" id="catalogStatus">Прайс ещё не загружен</div>
+      <div class="field" style="margin-top:12px">
+        <label for="source">Ссылка на Google Таблицу или Apps Script</label>
+        <input id="source" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit">
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" id="saveSource">Сохранить ссылку</button>
+        <button class="btn" id="refresh">Обновить прайс</button>
+      </div>
+      <div class="status" style="margin-top:8px">Прайс обновляется только по кнопке. Сохранённые данные остаются на устройстве до следующего обновления.</div>
+    </section>
+
+    <section class="card">
+      <h2>Данные заказчика</h2>
+      <div class="grid two">
+        <div class="field">
+          <label for="name">ФИО / организация</label>
+          <input id="name" autocomplete="name" placeholder="Имя заказчика">
+        </div>
+        <div class="field">
+          <label for="phone">Телефон</label>
+          <div class="phone-control">
+            <span class="phone-prefix" aria-hidden="true">+7</span>
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" aria-label="Номер телефона без кода страны" placeholder="999 123-45-67">
+          </div>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="address">Адрес работ</label>
+          <input id="address" autocomplete="street-address" placeholder="Адрес объекта">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="coordinates">GPS-координаты объекта</label>
+          <div class="inline-control">
+            <input id="coordinates" inputmode="decimal" placeholder="Не указаны">
+            <button class="btn small" id="getLocation" type="button">⌖ Получить</button>
+          </div>
+          <div class="status" id="geoStatus">Разрешите геолокацию в браузере на объекте.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="catalog-head">
+        <h2>Услуги (<span id="count">0</span>)</h2>
+        <button class="btn small" id="add">＋ Добавить услугу</button>
+      </div>
+      <div id="chosen">
+        <div class="empty">Добавьте услуги из прайса или создайте свою</div>
+      </div>
+      <div class="picker hidden" id="picker">
+        <div class="field">
+          <label for="search">Поиск по прайсу</label>
+          <input id="search" type="search" placeholder="Начните вводить название услуги" autocomplete="off">
+        </div>
+        <div class="service-list" id="catalog"></div>
+        <button class="btn small" id="manual" style="margin-top:10px">＋ Создать свою услугу</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Стоимость работ</h2>
+      <div class="field">
+        <label for="discount">Общая скидка на весь прайс, ₽</label>
+        <input id="discount" type="number" min="0" step="1" value="0" inputmode="decimal">
+      </div>
+      <div class="summary-row" style="margin-top:8px">
+        <span>Стоимость до скидки</span><strong id="subtotal">0 ₽</strong>
+      </div>
+      <div class="summary-row"><span>Скидка</span><strong id="discountValue">− 0 ₽</strong></div>
+      <div class="summary-row total"><span>Итого за услуги</span><strong id="total">0 ₽</strong></div>
+    </section>
+
+    <section class="card actions">
+      <button class="btn" id="preview">Предпросмотр</button>
+      <button class="btn" id="print">Сохранить / печать PDF</button>
+    </section>
+    <div class="status" id="message" role="status"></div>
+  </main>
+
+  <article class="print-only print-doc" id="document"></article>
+  <footer class="no-print">AMPER ING · Электрика любой сложности</footer>
+  <script src="./app.js" defer></script>
+</body>
+
+</html>

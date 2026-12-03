@@ -1,0 +1,13 @@
+{
+  "name": "AMPER ING — электрика любой сложности",
+  "short_name": "AMPER ING",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#183b35",
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
