@@ -19,14 +19,12 @@
   <path d="m266 92-82 137h57l-22 95 105-153h-61l32-79z" fill="#d83232" stroke="#fbfaf5" stroke-width="7" stroke-linejoin="round"/>
 
   <!-- Вилка и кабель -->
-  <path d="M89 333c17 25 51 30 88 23l93-17" fill="none" stroke="#173650" stroke-width="9" stroke-linecap="round"/>
-  <path d="m260 338 57-10 34-28 11 13-29 31-62 15z" fill="#173650"/>
-  <path d="m340 301 17-17 13 8-14 21m2-6 18-17 13 8-16 21" fill="none" stroke="#506c7a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M89 333c17 25 51 30 88 23l48-9" fill="none" stroke="#173650" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Название и подпись размещены на отдельных строках -->
   <path d="M91 367h330" stroke="#c5d4df" stroke-width="2"/>
-  <text x="256" y="414" text-anchor="middle" fill="#173650" font-family="Arial,sans-serif" font-size="45" font-weight="800" letter-spacing="1">AMPER ING</text>
+  <text x="256" y="414" text-anchor="middle" fill="#173650" font-family="Roboto,sans-serif" font-size="45" font-weight="800" letter-spacing="1">AMPER ING</text>
   <path d="M168 428h176" stroke="#d83232" stroke-width="4" stroke-linecap="round"/>
-  <text x="256" y="451" text-anchor="middle" fill="#173650" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1">ЭЛЕКТРИКА ЛЮБОЙ СЛОЖНОСТИ</text>
-  <text x="256" y="477" text-anchor="middle" fill="#3e596e" font-family="Arial,sans-serif" font-size="10" font-weight="600" letter-spacing="1">НАДЁЖНО • БЕЗОПАСНО</text>
+  <text x="256" y="451" text-anchor="middle" fill="#173650" font-family="Roboto,sans-serif" font-size="13" font-weight="700" letter-spacing="1">ЭЛЕКТРИКА ЛЮБОЙ СЛОЖНОСТИ</text>
+  <text x="256" y="477" text-anchor="middle" fill="#3e596e" font-family="Roboto,sans-serif" font-size="10" font-weight="600" letter-spacing="1">НАДЁЖНО • БЕЗОПАСНО</text>
 </svg>
