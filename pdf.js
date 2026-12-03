@@ -4,7 +4,10 @@
     'https://cdn.jsdelivr.net/npm/svg2pdf.js@2.9.0/dist/svg2pdf.umd.min.js',
     'https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js',
   ]
-  const ASSETS_SCRIPT = new URL('./pdf-assets.js', document.currentScript.src).href
+  const scriptUrl = new URL(document.currentScript.src)
+  const ASSETS_URL = new URL('./pdf-assets.js', scriptUrl)
+  if (scriptUrl.searchParams.has('v')) ASSETS_URL.searchParams.set('v', scriptUrl.searchParams.get('v'))
+  const ASSETS_SCRIPT = ASSETS_URL.href
   let loadPromise
 
   function loadScript(src) {
