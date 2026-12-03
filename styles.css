@@ -486,7 +486,29 @@
     body.previewing>main,
     body.previewing>footer { display: none; }
     .single-action { grid-template-columns: 1fr; }
-    #preview.is-loading { animation: refresh-spin .8s linear infinite; }
+    #preview {
+      position: relative;
+      transition: opacity .16s ease, background-color .16s ease;
+    }
+    #preview.is-loading {
+      cursor: progress;
+      opacity: .92;
+    }
+    #preview.is-loading::after {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-left: 9px;
+      vertical-align: -2px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: button-spinner .8s linear infinite;
+    }
+    @keyframes button-spinner {
+      to { transform: rotate(360deg); }
+    }
 
     footer {
       text-align: center;

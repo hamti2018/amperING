@@ -248,6 +248,8 @@
     if (!validateAndSave()) return false
 
     $('preview').disabled = true
+    $('preview').dataset.idleText = $('preview').textContent
+    $('preview').textContent = 'Создаём PDF…'
     $('preview').classList.add('is-loading')
     setMessage('Формируем PDF…')
     showToast('Создаём PDF…')
@@ -274,6 +276,7 @@
       return false
     } finally {
       $('preview').disabled = false
+      $('preview').textContent = $('preview').dataset.idleText || 'Создать PDF'
       $('preview').classList.remove('is-loading')
     }
   }
