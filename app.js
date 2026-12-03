@@ -1,4 +1,317 @@
 (() => {
+  const PAGE_WIDTH = 794;
+  const PAGE_HEIGHT = 1123;
+  const LEFT = 42;
+  const TABLE_WIDTH = 710;
+  const COLUMN_WIDTHS = [32, 300, 58, 55, 120, 145];
+  const encoder = new TextEncoder();
+
+  function bytes(value) {
+    return encoder.encode(value);
+  }
+
+  function joinBytes(parts) {
+    const length = parts.reduce((sum, part) => sum + part.length, 0);
+    const result = new Uint8Array(length);
+    let offset = 0;
+    for (const part of parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+    return result;
+  }
+
+  function makeCanvas() {
+    const canvas = document.createElement('canvas');
+    canvas.width = PAGE_WIDTH * 2;
+    canvas.height = PAGE_HEIGHT * 2;
+    const context = canvas.getContext('2d');
+    context.scale(2, 2);
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, PAGE_WIDTH, PAGE_HEIGHT);
+    context.fillStyle = '#111';
+    context.textBaseline = 'alphabetic';
+    return { canvas, context };
+  }
+
+  function drawText(context, value, x, y, size = 14, bold = false, color = '#111') {
+    context.fillStyle = color;
+    context.font = `${bold ? 700 : 400} ${size}px Arial, sans-serif`;
+    context.fillText(String(value ?? ''), x, y);
+  }
+
+  function wrapText(context, value, maxWidth, size, bold = false) {
+    context.font = `${bold ? 700 : 400} ${size}px Arial, sans-serif`;
+    const words = String(value ?? '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && context.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+
+  function drawLogo(context) {
+    context.fillStyle = '#fbfaf5';
+    context.strokeStyle = '#173650';
+    context.lineWidth = 3;
+    context.beginPath();
+    context.arc(LEFT + 43, 77, 41, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+
+    context.strokeStyle = '#173650';
+    context.lineWidth = 4;
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(LEFT + 19, 77);
+    context.lineTo(LEFT + 43, 56);
+    context.lineTo(LEFT + 67, 77);
+    context.moveTo(LEFT + 25, 74);
+    context.lineTo(LEFT + 25, 99);
+    context.lineTo(LEFT + 61, 99);
+    context.lineTo(LEFT + 61, 74);
+    context.stroke();
+
+    context.fillStyle = '#d83232';
+    context.beginPath();
+    context.moveTo(LEFT + 47, 62);
+    context.lineTo(LEFT + 35, 83);
+    context.lineTo(LEFT + 44, 83);
+    context.lineTo(LEFT + 39, 96);
+    context.lineTo(LEFT + 54, 76);
+    context.lineTo(LEFT + 45, 76);
+    context.closePath();
+    context.fill();
+
+    drawText(context, 'AMPER ING', 142, 69, 24, true, '#173650');
+    drawText(context, 'Электрика любой сложности', 143, 92, 14, false, '#3e596e');
+    context.strokeStyle = '#c5d4df';
+    context.beginPath();
+    context.moveTo(LEFT, 137);
+    context.lineTo(LEFT + TABLE_WIDTH, 137);
+    context.stroke();
+  }
+
+  function drawTableHeader(context, y) {
+    context.fillStyle = '#edf2f5';
+    context.fillRect(LEFT, y, TABLE_WIDTH, 34);
+    context.strokeStyle = '#7d8c96';
+    context.lineWidth = 1;
+    context.strokeRect(LEFT, y, TABLE_WIDTH, 34);
+    const labels = ['№', 'Наименование услуги', 'Кол-во', 'Ед.', 'Цена, ₽', 'Сумма, ₽'];
+    let x = LEFT;
+    for (let index = 0; index < labels.length; index += 1) {
+      drawText(context, labels[index], x + 5, y + 22, 11, true);
+      x += COLUMN_WIDTHS[index];
+      if (index < labels.length - 1) {
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x, y + 34);
+        context.stroke();
+      }
+    }
+  }
+
+  function drawTableRow(context, item, y) {
+    const values = [item.number, item.name, item.quantity, item.unit, item.price, item.total];
+    const lines = wrapText(context, item.name, COLUMN_WIDTHS[1] - 12, 12);
+    const rowHeight = Math.max(34, lines.length * 16 + 12);
+    context.strokeStyle = '#a1aab0';
+    context.strokeRect(LEFT, y, TABLE_WIDTH, rowHeight);
+    let x = LEFT;
+    for (let index = 0; index < COLUMN_WIDTHS.length; index += 1) {
+      if (index > 0) {
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x, y + rowHeight);
+        context.stroke();
+      }
+      const textX = index === 1 ? x + 6 : x + 5;
+      const textY = index === 1 ? y + 20 : y + rowHeight / 2 + 4;
+      if (index === 1) {
+        lines.forEach((line, lineIndex) => drawText(context, line, textX, textY + lineIndex * 16, 12));
+      } else {
+        drawText(context, values[index], textX, textY, 11);
+      }
+      x += COLUMN_WIDTHS[index];
+    }
+    return rowHeight;
+  }
+
+  function drawClient(context, invoice) {
+    drawText(context, `СМЕТА № ${invoice.number}`, LEFT, 174, 21, true);
+    drawText(context, `Электромонтажные услуги · ${invoice.date}`, LEFT, 198, 13, false, '#555');
+    const lines = [
+      `Заказчик: ${invoice.name || '________________'}`,
+      `Телефон: ${invoice.phone || '________________'}`,
+      `Адрес работ: ${invoice.address || '________________'}`,
+    ];
+    if (invoice.coordinates) lines.push(`GPS-координаты: ${invoice.coordinates}`);
+    let y = 232;
+    for (const line of lines) {
+      const wrapped = wrapText(context, line, TABLE_WIDTH, 13);
+      for (const part of wrapped) {
+        drawText(context, part, LEFT, y, 13);
+        y += 19;
+      }
+    }
+    return y + 10;
+  }
+
+  function beginPage(invoice, isFirst) {
+    const page = makeCanvas();
+    const { context } = page;
+    if (isFirst) {
+      drawLogo(context);
+      page.y = drawClient(context, invoice);
+      return page;
+    }
+    drawText(context, `СМЕТА № ${invoice.number} · продолжение`, LEFT, 58, 17, true);
+    drawText(context, 'AMPER ING · Электрика любой сложности', LEFT, 82, 12, false, '#555');
+    context.strokeStyle = '#c5d4df';
+    context.beginPath();
+    context.moveTo(LEFT, 98);
+    context.lineTo(LEFT + TABLE_WIDTH, 98);
+    context.stroke();
+    page.y = 118;
+    return page;
+  }
+
+  function canvasJpeg(canvas) {
+    const encoded = canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
+    const binary = atob(encoded);
+    const data = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) data[index] = binary.charCodeAt(index);
+    return data;
+  }
+
+  function buildPdf(jpegPages) {
+    const objects = [null];
+    const addObject = (value) => {
+      objects.push(typeof value === 'string' ? bytes(value) : value);
+      return objects.length - 1;
+    };
+    addObject('<< /Type /Catalog /Pages 2 0 R >>');
+    addObject('');
+    const pageIds = [];
+
+    for (const jpeg of jpegPages) {
+      const imageId = addObject(joinBytes([
+        bytes(`<< /Type /XObject /Subtype /Image /Width ${PAGE_WIDTH * 2} /Height ${PAGE_HEIGHT * 2} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`),
+        jpeg,
+        bytes('\nendstream'),
+      ]));
+      const content = bytes('q 595 0 0 842 0 0 cm /Im0 Do Q\n');
+      const contentId = addObject(joinBytes([
+        bytes(`<< /Length ${content.length} >>\nstream\n`),
+        content,
+        bytes('endstream'),
+      ]));
+      const pageId = addObject(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`,
+      );
+      pageIds.push(pageId);
+    }
+    objects[1] = bytes(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
+
+    const chunks = [bytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
+    const offsets = [0];
+    let offset = chunks[0].length;
+    for (let id = 1; id < objects.length; id += 1) {
+      const chunk = joinBytes([bytes(`${id} 0 obj\n`), objects[id], bytes('\nendobj\n')]);
+      offsets.push(offset);
+      chunks.push(chunk);
+      offset += chunk.length;
+    }
+    const xrefOffset = offset;
+    let xref = `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+    for (let id = 1; id < objects.length; id += 1) {
+      xref += `${String(offsets[id]).padStart(10, '0')} 00000 n \n`;
+    }
+    xref += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    chunks.push(bytes(xref));
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  async function create(invoice) {
+    const pages = [];
+    let page = beginPage(invoice, true);
+    let y = page.y;
+    drawTableHeader(page.context, y);
+    y += 34;
+
+    for (let index = 0; index < invoice.services.length; index += 1) {
+      const service = invoice.services[index];
+      const row = {
+        number: String(index + 1),
+        name: service.name,
+        quantity: String(service.qty),
+        unit: service.unit,
+        price: service.priceText,
+        total: service.totalText,
+      };
+      const wrapped = wrapText(page.context, row.name, COLUMN_WIDTHS[1] - 12, 12);
+      const rowHeight = Math.max(34, wrapped.length * 16 + 12);
+      if (y + rowHeight > PAGE_HEIGHT - 54) {
+        pages.push(canvasJpeg(page.canvas));
+        page = beginPage(invoice, false);
+        y = page.y;
+        drawTableHeader(page.context, y);
+        y += 34;
+      }
+      y += drawTableRow(page.context, row, y);
+    }
+
+    if (y + 174 > PAGE_HEIGHT - 35) {
+      pages.push(canvasJpeg(page.canvas));
+      page = beginPage(invoice, false);
+      y = page.y;
+    }
+
+    const summaryX = 455;
+    const summaryWidth = 297;
+    page.context.strokeStyle = '#333';
+    page.context.beginPath();
+    page.context.moveTo(summaryX, y + 8);
+    page.context.lineTo(summaryX + summaryWidth, y + 8);
+    page.context.stroke();
+    drawText(page.context, 'Стоимость услуг', summaryX, y + 31, 13);
+    drawText(page.context, invoice.subtotalText, summaryX + 150, y + 31, 13, true);
+    drawText(page.context, 'Общая скидка', summaryX, y + 54, 13);
+    drawText(page.context, `− ${invoice.discountText}`, summaryX + 150, y + 54, 13, true);
+    page.context.beginPath();
+    page.context.moveTo(summaryX, y + 67);
+    page.context.lineTo(summaryX + summaryWidth, y + 67);
+    page.context.stroke();
+    drawText(page.context, 'Итого', summaryX, y + 91, 16, true);
+    drawText(page.context, invoice.totalText, summaryX + 150, y + 91, 16, true);
+
+    const signY = y + 148;
+    const signWidth = 320;
+    for (const [label, x] of [['Исполнитель / подпись', LEFT], ['Заказчик / подпись', LEFT + signWidth + 26]]) {
+      page.context.beginPath();
+      page.context.moveTo(x, signY);
+      page.context.lineTo(x + signWidth - 52, signY);
+      page.context.stroke();
+      drawText(page.context, label, x, signY + 19, 11, false, '#555');
+    }
+    pages.push(canvasJpeg(page.canvas));
+    return buildPdf(pages);
+  }
+
+  window.InvoicePdf = { create };
+})();
+
+(() => {
   const CATALOG_KEY = 'electro_services_catalog_v1';
   const SOURCE_KEY = 'electro_services_url_v1';
   const THEME_KEY = 'electro_services_theme_v1';
