@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">AMPER ING — электрика любой сложности</title>
+  <desc id="desc">Круглый логотип с контуром дома и молнией.</desc>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#397e9e"/>
+      <stop offset="1" stop-color="#142f4b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="246" fill="#fbfaf5"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#c5d4df" stroke-width="2"/>
+
+  <path d="m94 220 145-119 145 119" fill="none" stroke="#173650" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M132 202v116 M348 202v116" fill="none" stroke="#173650" stroke-width="14" stroke-linecap="round"/>
+
+  <path d="m266 92-82 137h57l-22 95 105-153h-61l32-79z" fill="#173650" stroke="#fbfaf5" stroke-width="7" stroke-linejoin="round"/>
+
+  <text x="256" y="394" text-anchor="middle" fill="#173650" font-family="Roboto,sans-serif" font-size="45" font-weight="800" letter-spacing="1">AMPER ING</text>
+  <text x="256" y="431" text-anchor="middle" fill="#173650" font-family="Roboto,sans-serif" font-size="13" font-weight="700" letter-spacing="1">ЭЛЕКТРИКА ЛЮБОЙ СЛОЖНОСТИ</text>
+</svg>
