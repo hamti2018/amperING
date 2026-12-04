@@ -10,8 +10,8 @@
   <circle cx="256" cy="256" r="246" fill="#fbfaf5"/>
   <circle cx="256" cy="256" r="232" fill="none" stroke="#c5d4df" stroke-width="2"/>
 
-  <path d="m94 220 145-119 145 119" fill="none" stroke="#173650" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M132 202v116 M348 202v116" fill="none" stroke="#173650" stroke-width="14" stroke-linecap="round"/>
+  <path d="m110 220 145-119 145 119" fill="none" stroke="#173650" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148 202v116 M364 202v116" fill="none" stroke="#173650" stroke-width="14" stroke-linecap="round"/>
 
   <path d="m266 92-82 137h57l-22 95 105-153h-61l32-79z" fill="#173650" stroke="#fbfaf5" stroke-width="7" stroke-linejoin="round"/>
 
