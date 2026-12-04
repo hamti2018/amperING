@@ -81,10 +81,10 @@
     doc.text('Электрика любой сложности', 43, 25)
     const companyPhones = window.AMPER_CONFIG?.companyPhones || []
     if (companyPhones.length) {
-      doc.setFont('Roboto', 'normal')
-      doc.setFontSize(8)
-      doc.setTextColor(45, 50, 47)
-      doc.text(`Тел.: ${companyPhones.join(' · ')}`, 43, 30)
+      doc.setFont('Roboto', 'bold')
+      doc.setFontSize(9)
+      doc.setTextColor(35, 40, 37)
+      doc.text(`Тел.: ${companyPhones.join('     ·     ')}`, 43, 30)
     }
     doc.setFont('Roboto', 'bold')
     doc.setFontSize(12)
