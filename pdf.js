@@ -84,7 +84,7 @@
       doc.setFont('Roboto', 'bold')
       doc.setFontSize(9)
       doc.setTextColor(35, 40, 37)
-      doc.text(`Тел.: ${companyPhones.join('     ·     ')}`, 43, 30)
+      doc.text(`Тел.: ${companyPhones.join('  ')}`, 43, 30)
     }
     doc.setFont('Roboto', 'bold')
     doc.setFontSize(12)
