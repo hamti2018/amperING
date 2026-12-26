@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2f4f7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AMPER ING" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/amperING/manifest.webmanifest" />
+    <link rel="icon" href="/amperING/icons/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/amperING/icons/apple-touch-icon.png" />
+    <link href="/amperING/_app/immutable/entry/start.DqpWBCVR.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/CxIxlZLc.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/CuK4NxaN.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/entry/app.BvHtw2M5.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/Dqop1j-Q.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/Tajvzt7p.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/nodes/0.BTQGy1mV.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/C8dgv6T6.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/Hv4DknuC.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/Cq9iaycm.js" rel="modulepreload">
+		
+		<link href="/amperING/_app/immutable/assets/0.DFIlFMVy.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">
+			<script>
+				{
+					__sveltekit_1q6kgl7 = {
+						base: "/amperING",
+						assets: "/amperING"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/amperING/_app/immutable/entry/start.DqpWBCVR.js"),
+						import("/amperING/_app/immutable/entry/app.BvHtw2M5.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+
+					if ('serviceWorker' in navigator) {
+						const script_url = '/amperING/service-worker.js';
+						const policy = globalThis?.window?.trustedTypes?.createPolicy(
+							'sveltekit-trusted-url',
+							{ createScriptURL(url) { return url; } }
+						);
+						const sanitised = policy?.createScriptURL(script_url) ?? script_url;
+						addEventListener('load', function () {
+							navigator.serviceWorker.register(sanitised);
+						});
+					}
+				}
+			</script>
+		</div>
+  </body>
+</html>
