@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2f4f7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AMPER ING" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/amperING/manifest.webmanifest" />
+    <link rel="icon" href="/amperING/icons/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/amperING/icons/apple-touch-icon.png" />
+    <script>
+      // Тема до первой отрисовки, иначе тёмная тема мигает светлой.
+      try {
+        if (localStorage.getItem('electro_services_theme_v1') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
+    <link href="/amperING/_app/immutable/entry/start.dEUppUO4.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/Bdl1ofK1.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/BJe9QqFd.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/entry/app.DBQp_F6z.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/BuKGzlfN.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/Tajvzt7p.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/nodes/0.B-MdlkT8.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/DOwrc2Cv.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/ByVaEFhS.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/BSSRGkpt.js" rel="modulepreload">
+		<link href="/amperING/_app/immutable/chunks/DoKk2gih.js" rel="modulepreload">
+		
+		<link href="/amperING/_app/immutable/assets/0.CMaaptpG.css" rel="stylesheet">
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">
+			<script>
+				{
+					__sveltekit_i9xakc = {
+						base: "/amperING",
+						assets: "/amperING"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/amperING/_app/immutable/entry/start.dEUppUO4.js"),
+						import("/amperING/_app/immutable/entry/app.DBQp_F6z.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+
+					if ('serviceWorker' in navigator) {
+						const script_url = '/amperING/service-worker.js';
+						const policy = globalThis?.window?.trustedTypes?.createPolicy(
+							'sveltekit-trusted-url',
+							{ createScriptURL(url) { return url; } }
+						);
+						const sanitised = policy?.createScriptURL(script_url) ?? script_url;
+						addEventListener('load', function () {
+							navigator.serviceWorker.register(sanitised);
+						});
+					}
+				}
+			</script>
+		</div>
+  </body>
+</html>
